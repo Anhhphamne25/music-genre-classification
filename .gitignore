@@ -14,7 +14,6 @@ venv/
 
 # Dataset
 data/
-dataset/features.csv
 
 # Models
 models/
