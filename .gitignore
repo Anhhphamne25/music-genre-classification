@@ -15,9 +15,7 @@ venv/
 # Dataset
 data/
 
-# Models
-models/
-*.pkl
+
 
 # Logs
 *.log
