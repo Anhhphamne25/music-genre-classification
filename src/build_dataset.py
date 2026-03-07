@@ -4,7 +4,11 @@ import numpy as np
 import pandas as pd
 
 DATA_PATH = "../data"
-OUTPUT_PATH = "../dataset/features.csv"
+TEST_PATH = "../data_test/test"
+VALI_PATH = "../data_test/validation"
+OUTPUT_DATA_PATH = "../dataset/features.csv"
+OUTPUT_TEST_PATH = "../dataset/test_features.csv"
+OUTPUT_VALI_PATH = "../dataset/validation_features.csv"
 
 
 def split_audio(signal, sr, segment_duration=3):
@@ -49,14 +53,14 @@ def extract_features(signal, sr):
     return features
 
 
-def build_dataset():
+def build_dataset(input, output):
 
     X = []
     y = []
 
-    for genre in os.listdir(DATA_PATH):
+    for genre in os.listdir(input):
 
-        genre_path = os.path.join(DATA_PATH, genre)
+        genre_path = os.path.join(input, genre)
 
         print("Processing:", genre)
 
@@ -79,15 +83,25 @@ def build_dataset():
                 X.append(features)
                 y.append(genre)
 
-    dataset = pd.DataFrame(X)
+    feature_names = (
+            [f"mfcc_{i + 1}" for i in range(13)] +
+            ["spectral_centroid", "spectral_bandwidth", "zcr", "tempo"]
+    )
+
+    dataset = pd.DataFrame(X, columns=feature_names)
 
     dataset["label"] = y
 
-    dataset.to_csv(OUTPUT_PATH, index=False)
+    dataset.to_csv(output, index=False)
 
-    print("\nDataset saved:", OUTPUT_PATH)
+    print("\nDataset saved:", output)
     print("Shape:", dataset.shape)
 
 
 if __name__ == "__main__":
-    build_dataset()
+    print("Building training dataset...")
+    build_dataset(DATA_PATH, OUTPUT_DATA_PATH)
+    print("\nBuilding test dataset...")
+    build_dataset(TEST_PATH, OUTPUT_TEST_PATH)
+    print("\nBuilding validation dataset...")
+    build_dataset(VALI_PATH, OUTPUT_VALI_PATH)
